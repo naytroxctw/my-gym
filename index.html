@@ -39,6 +39,14 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-o
 .cmp{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--soft)}
 .cmp:last-child{border:0}
 svg{display:block}
+.bar{height:8px;border-radius:99px;background:#D3DEF0;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#2563EB;border-radius:99px;transition:width .3s}
+.ck{width:44px;height:44px;border-radius:50%;border:2px solid #B9C6DC;background:#fff;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.ck svg{opacity:0}
+.c.done{background:#D9E2EF}
+.c.done .ck{background:#16A34A;border-color:#16A34A}
+.c.done .ck svg{opacity:1}
+.c.done .p,.c.done input,.c.done .sn,.c.done h2{opacity:.55}
 nav{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:496px;margin:auto;height:64px;background:#fff;border-radius:24px;display:flex;justify-content:space-around;align-items:center;box-shadow:0 4px 16px rgba(15,27,51,.12);z-index:5}
 nav button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:72px;min-height:44px;background:none;border:0;font:500 11px Inter,sans-serif;color:var(--mute)}
 nav button.active{color:var(--blue);font-weight:600}
@@ -62,6 +70,8 @@ nav button.active{color:var(--blue);font-weight:600}
 
 <section id="workout" class="page">
 <div class="r" style="margin-top:12px"><p class="m">Фактические результаты за сегодня</p><input id="workDate" class="date" type="date" aria-label="Дата тренировки"></div>
+<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="barFill"></i></div>
+<p class="m" id="barTxt" style="margin-top:8px"></p>
 <div id="workoutList"></div>
 <button class="bt" onclick="saveWorkout()">Завершить тренировку</button>
 </section>
@@ -105,12 +115,13 @@ function norm(e){
   if(isWalkName(e.name))return {name:e.name,type:"walk",minutes:e.minutes||e.reps||"15"};
   return {name:e.name,type:"str",weight:e.weight||"",sets:e.sets||"3",reps:e.reps||""};
 }
-let plan=(JSON.parse(localStorage.getItem("gymPlan")||"null")||defaults.map(x=>({name:x[0],weight:x[1],sets:x[2],reps:x[3]}))).map(norm);
-let history=JSON.parse(localStorage.getItem("gymHistory")||"[]");
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let plan=(ls.get("gymPlan",null)||defaults.map(x=>({name:x[0],weight:x[1],sets:x[2],reps:x[3]}))).map(norm);
+let history=ls.get("gymHistory",[]);
 const walk=e=>e.type==="walk"||(!e.type&&isWalkName(e.name));
 const nSets=e=>Math.min(10,Math.max(1,parseInt(e.sets)||1));
 function plural(n){return n===1?"подход":n>=2&&n<=4?"подхода":"подходов"}
-function planText(e){return walk(e)?`План: ${e.minutes||"—"} мин`:`План: ${e.weight||"—"} кг · ${nSets(e)} ${plural(nSets(e))} · ${e.reps||"—"} повторений`}
+function planText(e){return walk(e)?`План: ${e.minutes||"—"} мин`:`План: ${nSets(e)} ${plural(nSets(e))} · ${e.weight||"—"} кг · ${e.reps||"—"} повторений`}
 function fmt(d){return new Date(d+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"}).replace(" г.","")}
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2200)}
 
@@ -120,7 +131,7 @@ function showPage(id){
   $("ttl").textContent=TITLES[id];
   if(id==="progress")renderProgress();
   if(id==="plan")renderPlan();
-  if(id==="workout")renderWorkout();
+  if(id==="workout"){renderWorkout();updateBar()}
   scrollTo(0,0);
 }
 
@@ -129,13 +140,13 @@ function renderPlan(){
 <div class="c" style="padding:14px"><div class="r"><h2>${i+1}. ${esc(e.name)}</h2><button class="x" aria-label="Удалить" onclick="removeExercise(${i})">${X}</button></div>
 ${walk(e)?`<div class="pf" style="grid-template-columns:1fr"><label>Минуты<input type="number" inputmode="numeric" id="pm${i}" value="${esc(e.minutes||"")}"></label></div>`
 :`<div class="pf" style="grid-template-columns:repeat(3,1fr)">
-<label>Вес, кг<input type="number" inputmode="decimal" id="pw${i}" value="${esc(e.weight||"")}" placeholder="—"></label>
 <label>Подходы<input type="number" inputmode="numeric" id="ps${i}" value="${esc(e.sets||"")}"></label>
+<label>Вес, кг<input type="number" inputmode="decimal" id="pw${i}" value="${esc(e.weight||"")}" placeholder="—"></label>
 <label>Повторы<input id="pr${i}" value="${esc(e.reps||"")}"></label></div>`}</div>`).join("");
 }
 function savePlan(){
   plan=plan.map((e,i)=>walk(e)?{...e,type:"walk",minutes:$("pm"+i).value}:{...e,type:"str",weight:$("pw"+i).value,sets:$("ps"+i).value,reps:$("pr"+i).value});
-  localStorage.setItem("gymPlan",JSON.stringify(plan));renderPlan();renderHome();toast("План сохранён");
+  ls.set("gymPlan",plan);renderPlan();renderHome();toast("План сохранён");
 }
 function addExercise(){
   const name=(prompt("Название упражнения:")||"").trim();
@@ -156,8 +167,21 @@ function renderWorkout(){
       body=`<div class="gr hd"><div class="k" style="letter-spacing:.1em">ФАКТ</div><label>Вес, кг</label><label>Повтор</label></div>`+
       Array.from({length:nSets(e)},(_,j)=>`<div class="gr"><span class="sn">Подход ${j+1}</span><input type="number" inputmode="decimal" id="w${i}_${j}" aria-label="Вес, подход ${j+1}"><input id="r${i}_${j}" aria-label="Повторы, подход ${j+1}"></div>`).join("");
     }
-    return `<div class="c"><h2>${i+1}. ${esc(e.name)}</h2><div style="margin-top:6px"><span class="p">${planText(e)}</span></div>${body}</div>`;
+    return `<div class="c${done.has(e.name)?" done":""}" id="ex${i}"><div class="r"><h2>${i+1}. ${esc(e.name)}</h2><button class="ck" aria-label="Упражнение выполнено" aria-pressed="${done.has(e.name)}" onclick="toggleDone(${i})"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div><div style="margin-top:6px"><span class="p">${planText(e)}</span></div>${body}</div>`;
   }).join("");
+}
+const today=()=>new Date().toLocaleDateString("sv-SE");
+let done=new Set();
+try{const d=JSON.parse(localStorage.getItem("gymDone")||"null");if(d&&d.day===today())done=new Set(d.names)}catch(e){}
+function saveDone(){localStorage.setItem("gymDone",JSON.stringify({day:today(),names:[...done]}))}
+function updateBar(){
+  const n=plan.filter(e=>done.has(e.name)).length,pct=plan.length?Math.round(n/plan.length*100):0;
+  $("barFill").style.width=pct+"%";$("bar").setAttribute("aria-valuenow",pct);
+  $("barTxt").textContent=n===plan.length&&n?"Всё выполнено. Можно завершать!":`Выполнено ${n} из ${plan.length} · ${pct}%`;
+}
+function toggleDone(i){
+  const nm=plan[i].name;done.has(nm)?done.delete(nm):done.add(nm);saveDone();
+  const c=$("ex"+i);c.classList.toggle("done",done.has(nm));c.querySelector(".ck").setAttribute("aria-pressed",done.has(nm));updateBar();
 }
 function saveWorkout(){
   const date=$("workDate").value;
@@ -171,8 +195,8 @@ function saveWorkout(){
   });
   if(!filled){toast("Заполни хотя бы один результат");return}
   history.push({date,exercises});history.sort((a,b)=>a.date.localeCompare(b.date));
-  localStorage.setItem("gymHistory",JSON.stringify(history));
-  renderHome();renderWorkout();toast("Тренировка завершена. Отличная работа!");
+  ls.set("gymHistory",history);
+  done.clear();saveDone();renderHome();renderWorkout();updateBar();toast("Тренировка завершена. Отличная работа!");
 }
 
 function weekKey(d){return Math.floor(Date.parse(d+"T00:00:00Z")/864e5/7+3/7)}
@@ -215,7 +239,7 @@ function renderProgress(){
   plan.map(e=>{const x=metric(find(a,e.name)),y=metric(find(b,e.name));return `<div class="cmp"><span>${esc(e.name)}</span><b>${x||"—"} → ${y||"—"} ${walk(e)?"мин":"кг"}</b></div>`}).join("")+"</div>";
 }
 
-renderPlan();renderWorkout();renderHome();
+renderPlan();renderWorkout();updateBar();renderHome();
 try{const T=window.Telegram&&Telegram.WebApp;if(T){T.ready();T.expand();T.setHeaderColor("#EAF0F8");T.setBackgroundColor("#EAF0F8")}}catch(e){}
 </script>
 </body>
