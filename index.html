@@ -125,6 +125,47 @@ function planText(e){return walk(e)?`План: ${e.minutes||"—"} мин`:`Пл
 function fmt(d){return new Date(d+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"}).replace(" г.","")}
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2200)}
 
+/* ---- хранилище: Telegram CloudStorage (синхронизация между устройствами) + localStorage как запасной вариант ---- */
+const TG=window.Telegram&&Telegram.WebApp;
+const CS=(TG&&TG.CloudStorage&&TG.isVersionAtLeast&&TG.isVersionAtLeast("6.9"))?TG.CloudStorage:null;
+const cs=(m,...a)=>new Promise(r=>CS[m](...a,(err,v)=>r(err?null:(v===undefined?true:v))));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const cloudFail=ok=>{if(!ok)toast("Не удалось сохранить в облако")};
+function persistPlan(){
+  ls.set("gymPlan",plan);
+  if(CS)cs("setItem","plan",JSON.stringify(plan)).then(cloudFail);
+}
+function persistWorkout(h){
+  ls.set("gymHistory",history);
+  if(CS)cs("setItem","h_"+h.id,JSON.stringify(h)).then(cloudFail);
+}
+async function loadCloud(){
+  if(!CS)return;
+  const keys=await cs("getKeys");
+  if(!keys)return;
+  const hk=keys.filter(k=>k.startsWith("h_"));
+  if(!keys.includes("plan")&&!hk.length){
+    /* первый запуск: переносим то, что уже лежит на этом устройстве */
+    history.forEach(h=>{if(!h.id)h.id=newId()});
+    await cs("setItem","plan",JSON.stringify(plan));
+    for(const h of history)await cs("setItem","h_"+h.id,JSON.stringify(h));
+    ls.set("gymHistory",history);
+    return;
+  }
+  const want=["plan",...hk].filter(k=>keys.includes(k)),got={};
+  for(let i=0;i<want.length;i+=40){
+    const r=await cs("getItems",want.slice(i,i+40));
+    if(!r||r===true)return;
+    Object.assign(got,r);
+  }
+  let np=plan;
+  try{if(got.plan)np=JSON.parse(got.plan).map(norm)}catch(e){}
+  const nh=hk.map(k=>{try{return JSON.parse(got[k])}catch(e){return null}}).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date));
+  const changed=JSON.stringify(np)!==JSON.stringify(plan)||JSON.stringify(nh)!==JSON.stringify(history);
+  plan=np;history=nh;ls.set("gymPlan",plan);ls.set("gymHistory",history);
+  if(changed){renderPlan();renderWorkout();updateBar();renderHome();if($("progress").classList.contains("active"))renderProgress()}
+}
+
 function showPage(id){
   document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
@@ -146,7 +187,7 @@ ${walk(e)?`<div class="pf" style="grid-template-columns:1fr"><label>Минуты
 }
 function savePlan(){
   plan=plan.map((e,i)=>walk(e)?{...e,type:"walk",minutes:$("pm"+i).value}:{...e,type:"str",weight:$("pw"+i).value,sets:$("ps"+i).value,reps:$("pr"+i).value});
-  ls.set("gymPlan",plan);renderPlan();renderHome();toast("План сохранён");
+  persistPlan();renderPlan();renderHome();toast("План сохранён");
 }
 function addExercise(){
   const name=(prompt("Название упражнения:")||"").trim();
@@ -194,8 +235,8 @@ function saveWorkout(){
     return {name:e.name,type:"str",sets};
   });
   if(!filled){toast("Заполни хотя бы один результат");return}
-  history.push({date,exercises});history.sort((a,b)=>a.date.localeCompare(b.date));
-  ls.set("gymHistory",history);
+  const entry={id:newId(),date,exercises};history.push(entry);history.sort((a,b)=>a.date.localeCompare(b.date));
+  persistWorkout(entry);
   done.clear();saveDone();renderHome();renderWorkout();updateBar();toast("Тренировка завершена. Отличная работа!");
 }
 
@@ -239,7 +280,7 @@ function renderProgress(){
   plan.map(e=>{const x=metric(find(a,e.name)),y=metric(find(b,e.name));return `<div class="cmp"><span>${esc(e.name)}</span><b>${x||"—"} → ${y||"—"} ${walk(e)?"мин":"кг"}</b></div>`}).join("")+"</div>";
 }
 
-renderPlan();renderWorkout();updateBar();renderHome();
+renderPlan();renderWorkout();updateBar();renderHome();loadCloud();
 try{const T=window.Telegram&&Telegram.WebApp;if(T){T.ready();T.expand();T.setHeaderColor("#EAF0F8");T.setBackgroundColor("#EAF0F8")}}catch(e){}
 </script>
 </body>
