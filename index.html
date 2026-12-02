@@ -2,193 +2,221 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>MY GYM</title>
 <style>
-:root{--bg:#10131b;--panel:#191e29;--line:#2b3342;--blue:#3988ff;--red:#ff5364;--muted:#929bad;--white:#f4f6fb}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font:15px Arial,sans-serif;padding-bottom:85px}
-header{padding:25px 20px 18px;background:#151a24;border-bottom:1px solid var(--line)}
-header small{color:var(--blue);letter-spacing:3px;font-weight:bold}
-h1{margin:7px 0 3px;font-size:29px}
-header p{color:var(--muted);margin:0}
-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#191e29;border-top:1px solid var(--line);justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom));z-index:5}
-nav button{border:0;background:none;color:var(--muted);font-size:12px;padding:5px}
-nav button.active{color:var(--blue)}
-nav span{display:block;font-size:21px;margin-bottom:4px}
-main{padding:18px;max-width:750px;margin:auto}
+:root{--bg:#EAF0F8;--card:#fff;--soft:#F3F6FB;--ink:#0F1B33;--mute:#566580;--blue:#2563EB;--chip:#E4EDFD;--chipInk:#1D4ED8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:auto;padding:24px 18px 0}
+.k{font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--blue)}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:4px 0 0}
+h2{font-size:17px;font-weight:600;margin:0}
+.m{font-size:13px;color:var(--mute);margin:0}
 .page{display:none}.page.active{display:block}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px}
-h2{font-size:20px;margin:0 0 14px}
-h3{font-size:16px;margin:0 0 10px}
-.muted{color:var(--muted);font-size:13px}
-.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#202838;border-radius:12px;padding:14px}
-.stat strong{display:block;font-size:25px;margin-top:6px}
-button.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:13px 17px;font-weight:bold;width:100%;font-size:15px}
-button.secondary{background:#252e3e;color:white;border:1px solid var(--line);border-radius:9px;padding:10px}
-.exercise{border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0;background:#151a24}
-.exercise-title{font-weight:bold;margin-bottom:10px}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
-input{width:100%;background:#0f141d;border:1px solid #354052;border-radius:8px;padding:11px;color:white;font-size:15px}
-input:focus{outline:1px solid var(--blue)}
-.planfields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-hr{border:0;border-top:1px solid var(--line);margin:13px 0}
-.tag{color:var(--blue);font-size:12px}
-.chart{width:100%;height:190px;background:#121823;border-radius:10px}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.c{background:var(--card);border-radius:22px;padding:16px;margin-top:12px;box-shadow:0 1px 2px rgba(15,27,51,.05)}
+.dk{background:#0F1B33;color:#fff}.dk .m{color:#B6C3DA}
+.r{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.n{background:var(--soft);border-radius:14px;padding:12px}
+.n span{font-size:11px;color:var(--mute)}.n b{display:block;font-size:22px;font-weight:700;margin-top:2px}
+.p{display:inline-block;background:var(--chip);color:var(--chipInk);font-size:12px;font-weight:600;border-radius:999px;padding:5px 10px}
+.bt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;margin-top:12px;border:0;border-radius:18px;background:var(--blue);color:#fff;font:600 16px Inter,sans-serif}
+.bt.ghost{background:#0F1B33}
+label{display:block;font-size:11px;color:var(--mute)}
+input{display:block;width:100%;height:44px;margin-top:4px;border:0;border-radius:12px;background:var(--soft);padding:0 12px;font:600 15px Inter,sans-serif;color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.date{width:auto;margin:0;height:38px;background:var(--chip);color:var(--chipInk);font-size:13px}
+.gw{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;margin-top:8px}
+.gr{display:grid;grid-template-columns:64px 1fr 1fr;gap:8px;align-items:center;margin-top:8px}
+.gr input,.gw input{margin:0}
+.sn{font-size:12px;font-weight:500;color:var(--mute)}
+.hd{align-items:end;margin-top:14px}
+.x{width:44px;height:44px;border:0;border-radius:14px;background:var(--soft);color:var(--mute);display:flex;align-items:center;justify-content:center;flex:none}
+.pf{display:grid;gap:8px;margin-top:2px}
+.cmp{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--soft)}
+.cmp:last-child{border:0}
+svg{display:block}
+nav{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:496px;margin:auto;height:64px;background:#fff;border-radius:24px;display:flex;justify-content:space-around;align-items:center;box-shadow:0 4px 16px rgba(15,27,51,.12);z-index:5}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:72px;min-height:44px;background:none;border:0;font:500 11px Inter,sans-serif;color:var(--mute)}
+nav button.active{color:var(--blue);font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0F1B33;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;white-space:nowrap}
+#toast.on{opacity:1}
 </style>
 </head>
 <body>
-<header>
-<small>YOUR PERSONAL FITNESS TRACKER</small>
-<h1>MY GYM <span style="color:#3988ff">●</span></h1>
-<p>Твой прогресс. Твои правила.</p>
-</header>
 <main>
+<div class="k">MY GYM</div>
+<h1 id="ttl">Твой прогресс. Твои правила.</h1>
+
 <section id="home" class="page active">
-<div class="card">
-<div class="tag">МОЯ СТАТИСТИКА</div>
-<h2 style="margin-top:8px">Добро пожаловать!</h2>
-<div class="statgrid">
-<div class="stat"><span class="muted">Тренировок</span><strong id="total">0</strong></div>
-<div class="stat"><span class="muted">Последняя дата</span><strong id="lastDate" style="font-size:18px">—</strong></div>
-</div>
-</div>
-<div class="card">
-<h2>Следующая тренировка</h2>
-<p class="muted">Начни с разминки и двигайся в своём темпе.</p>
-<button class="primary" onclick="showPage('workout')">Открыть тренировку →</button>
-</div>
-<div class="card">
-<h3>Наш принцип</h3>
-<p class="muted">Не гонимся за весами. Следим за техникой, регулярностью и постепенным прогрессом.</p>
-</div>
+<div class="c"><div class="k">МОЯ СТАТИСТИКА</div><h2 style="font-size:20px;margin-top:6px">Добро пожаловать!</h2>
+<div class="g3"><div class="n"><span>Тренировок</span><b id="total">0</b></div><div class="n"><span>Серия, нед.</span><b id="streak">—</b></div><div class="n"><span>Последняя</span><b id="lastDate" style="font-size:15px;margin-top:6px">—</b></div></div></div>
+<div class="c"><div class="r"><h2>Следующая тренировка</h2><span class="p" id="cnt"></span></div>
+<p class="m" style="margin-top:6px">Начни с разминки и двигайся в своём темпе.</p>
+<button class="bt" onclick="showPage('workout')">Открыть тренировку <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+<div class="c dk"><h2>Наш принцип</h2><p class="m" style="margin-top:6px">Не гонимся за весами. Следим за техникой, регулярностью и постепенным прогрессом.</p></div>
 </section>
 
 <section id="workout" class="page">
-<h2>Тренировка</h2>
-<div class="row">
-<span class="muted">Фактические результаты за сегодня</span>
-<input id="workDate" type="date" style="max-width:150px">
-</div>
+<div class="r" style="margin-top:12px"><p class="m">Фактические результаты за сегодня</p><input id="workDate" class="date" type="date" aria-label="Дата тренировки"></div>
 <div id="workoutList"></div>
-<button class="primary" onclick="saveWorkout()">Сохранить тренировку</button>
+<button class="bt" onclick="saveWorkout()">Завершить тренировку</button>
 </section>
 
 <section id="progress" class="page">
-<h2>Мой прогресс 📈</h2>
-<div class="card">
-<div class="row"><span class="muted">Сравнение двух последних тренировок</span><span class="tag">ФАКТ</span></div>
-<svg id="chart" class="chart" viewBox="0 0 340 180" preserveAspectRatio="none"></svg>
-<div class="row muted">
-<span><span style="color:#3988ff">●</span> Последняя</span>
-<span><span style="color:#ff5364">●</span> Предыдущая</span>
-</div>
-</div>
+<div class="c dk"><div class="r"><h2>Сравнение двух последних</h2><span class="p" style="background:#1E3A8A;color:#DCE8FF">Факт</span></div>
+<svg id="chart" viewBox="0 0 322 190" width="100%" style="margin-top:12px" role="img" aria-label="График сравнения"></svg>
+<div class="r m" style="margin-top:8px"><span><span style="color:#60A5FA">●</span> Последняя</span><span><span style="color:#FB923C">●</span> Предыдущая</span></div></div>
 <div id="comparison"></div>
+<div class="g3" style="grid-template-columns:1fr 1fr"><div class="c n" style="margin:0;background:#fff"><span>Тренировок</span><b id="total2">0</b></div><div class="c n" style="margin:0;background:#fff"><span>Общий объём, кг</span><b id="vol">—</b></div></div>
 </section>
 
 <section id="plan" class="page">
-<h2>Мой план</h2>
-<p class="muted">Меняй плановые веса, подходы и повторения. История тренировок останется неизменной.</p>
+<p class="m" style="margin-top:6px">Меняй плановые веса, подходы и повторения. История тренировок останется неизменной.</p>
 <div id="planList"></div>
-<button class="secondary" onclick="addExercise()">＋ Добавить упражнение</button>
-<button class="primary" style="margin-top:12px" onclick="savePlan()">Сохранить план</button>
+<button class="bt ghost" onclick="addExercise()">Добавить упражнение</button>
+<button class="bt" onclick="savePlan()">Сохранить план</button>
 </section>
 </main>
+<div id="toast" role="status"></div>
 
 <nav>
-<button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Главная</button>
-<button data-page="workout" onclick="showPage('workout')"><span>🏋</span>Тренировка</button>
-<button data-page="progress" onclick="showPage('progress')"><span>📈</span>Прогресс</button>
-<button data-page="plan" onclick="showPage('plan')"><span>☷</span>План</button>
+<button class="active" data-page="home" onclick="showPage('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>Главная</button>
+<button data-page="workout" onclick="showPage('workout')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Тренировка</button>
+<button data-page="progress" onclick="showPage('progress')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Прогресс</button>
+<button data-page="plan" onclick="showPage('plan')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>План</button>
 </nav>
 
 <script>
+const TITLES={home:"Твой прогресс. Твои правила.",workout:"Тренировка",progress:"Мой прогресс",plan:"Мой план"};
 const defaults=[
-["Быстрая ходьба","15","1","15"],
-["Жим ногами","25","3","12–15"],
-["Жим от груди сидя","15","3","10–12"],
-["Разгибание голени","","2","12"],
-["Вертикальная тяга","","2","10–12"],
-["Разгибание на трицепс","","2","12"],
-["Сгибание на бицепс","15","2","10–12"],
-["Скручивание на пресс","","2","12–15"]
-];
-let plan=JSON.parse(localStorage.getItem("gymPlan")||"null")||defaults.map(x=>({name:x[0],weight:x[1],sets:x[2],reps:x[3]}));
-let history=JSON.parse(localStorage.getItem("gymHistory")||"[]");
-function showPage(id){
-document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));
-document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
-if(id==="progress")renderProgress();
-if(id==="plan")renderPlan();
-if(id==="workout")renderWorkout();
+["Быстрая ходьба","15","1","15"],["Жим ногами","25","3","12–15"],["Жим от груди сидя","15","3","10–12"],
+["Разгибание голени","","2","12"],["Вертикальная тяга","","2","10–12"],["Разгибание на трицепс","","2","12"],
+["Сгибание на бицепс","15","2","10–12"],["Скручивание на пресс","","2","12–15"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isWalkName=n=>/ходьб/i.test(n);
+const X='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function norm(e){
+  if(e.type)return e;
+  if(isWalkName(e.name))return {name:e.name,type:"walk",minutes:e.minutes||e.reps||"15"};
+  return {name:e.name,type:"str",weight:e.weight||"",sets:e.sets||"3",reps:e.reps||""};
 }
+let plan=(JSON.parse(localStorage.getItem("gymPlan")||"null")||defaults.map(x=>({name:x[0],weight:x[1],sets:x[2],reps:x[3]}))).map(norm);
+let history=JSON.parse(localStorage.getItem("gymHistory")||"[]");
+const walk=e=>e.type==="walk"||(!e.type&&isWalkName(e.name));
+const nSets=e=>Math.min(10,Math.max(1,parseInt(e.sets)||1));
+function plural(n){return n===1?"подход":n>=2&&n<=4?"подхода":"подходов"}
+function planText(e){return walk(e)?`План: ${e.minutes||"—"} мин`:`План: ${e.weight||"—"} кг · ${nSets(e)} ${plural(nSets(e))} · ${e.reps||"—"} повторений`}
+function fmt(d){return new Date(d+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"}).replace(" г.","")}
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2200)}
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
+  $("ttl").textContent=TITLES[id];
+  if(id==="progress")renderProgress();
+  if(id==="plan")renderPlan();
+  if(id==="workout")renderWorkout();
+  scrollTo(0,0);
+}
+
 function renderPlan(){
-document.getElementById("planList").innerHTML=plan.map((e,i)=>`
-<div class="exercise">
-<div class="row"><div class="exercise-title">${i+1}. ${e.name}</div><button class="secondary" onclick="removeExercise(${i})">✕</button></div>
-<div class="planfields">
-<div><label>Плановый вес, кг</label><input type="number" id="pw${i}" value="${e.weight}" placeholder="—"></div>
-<div><label>Подходы</label><input id="ps${i}" value="${e.sets}"></div>
-<div><label>Повторения</label><input id="pr${i}" value="${e.reps}"></div>
-</div>
-</div>`).join("");
+  $("planList").innerHTML=plan.map((e,i)=>`
+<div class="c" style="padding:14px"><div class="r"><h2>${i+1}. ${esc(e.name)}</h2><button class="x" aria-label="Удалить" onclick="removeExercise(${i})">${X}</button></div>
+${walk(e)?`<div class="pf" style="grid-template-columns:1fr"><label>Минуты<input type="number" inputmode="numeric" id="pm${i}" value="${esc(e.minutes||"")}"></label></div>`
+:`<div class="pf" style="grid-template-columns:repeat(3,1fr)">
+<label>Вес, кг<input type="number" inputmode="decimal" id="pw${i}" value="${esc(e.weight||"")}" placeholder="—"></label>
+<label>Подходы<input type="number" inputmode="numeric" id="ps${i}" value="${esc(e.sets||"")}"></label>
+<label>Повторы<input id="pr${i}" value="${esc(e.reps||"")}"></label></div>`}</div>`).join("");
 }
 function savePlan(){
-plan=plan.map((e,i)=>({...e,weight:document.getElementById("pw"+i).value,sets:document.getElementById("ps"+i).value,reps:document.getElementById("pr"+i).value}));
-localStorage.setItem("gymPlan",JSON.stringify(plan));renderPlan();alert("План сохранён!");
+  plan=plan.map((e,i)=>walk(e)?{...e,type:"walk",minutes:$("pm"+i).value}:{...e,type:"str",weight:$("pw"+i).value,sets:$("ps"+i).value,reps:$("pr"+i).value});
+  localStorage.setItem("gymPlan",JSON.stringify(plan));renderPlan();renderHome();toast("План сохранён");
 }
 function addExercise(){
-let name=prompt("Название упражнения:");
-if(name){plan.push({name,weight:"",sets:"3",reps:"10–12"});renderPlan();}
+  const name=(prompt("Название упражнения:")||"").trim();
+  if(!name)return;
+  plan.push(isWalkName(name)?{name,type:"walk",minutes:"15"}:{name,type:"str",weight:"",sets:"3",reps:"10–12"});
+  renderPlan();
 }
-function removeExercise(i){if(confirm("Удалить упражнение из плана?")){plan.splice(i,1);renderPlan();}}
+function removeExercise(i){if(confirm("Удалить упражнение из плана?")){plan.splice(i,1);renderPlan();renderHome()}}
+
 function renderWorkout(){
-document.getElementById("workDate").value=new Date().toISOString().slice(0,10);
-document.getElementById("workoutList").innerHTML=plan.map((e,i)=>`
-<div class="exercise">
-<div class="exercise-title">${i+1}. ${e.name}</div>
-<div class="muted">План: ${e.weight||"—"} кг · ${e.sets} подхода · ${e.reps} повторений</div>
-<hr>
-<div class="fields">
-<div><label>Факт: вес, кг</label><input type="number" id="fw${i}" placeholder="${e.weight||"Вес"}"></div>
-<div><label>Факт: повторения</label><input id="fr${i}" placeholder="${e.reps}"></div>
-</div>
-</div>`).join("");
+  if(!$("workDate").value)$("workDate").value=new Date().toLocaleDateString("sv-SE");
+  $("workoutList").innerHTML=plan.map((e,i)=>{
+    let body;
+    if(walk(e)){
+      body=`<div class="gw hd"><div class="k" style="letter-spacing:.1em">ФАКТ</div><label>Минуты</label></div>
+<div class="gw"><span></span><input type="number" inputmode="numeric" id="m${i}" aria-label="Минуты"></div>`;
+    }else{
+      body=`<div class="gr hd"><div class="k" style="letter-spacing:.1em">ФАКТ</div><label>Вес, кг</label><label>Повтор</label></div>`+
+      Array.from({length:nSets(e)},(_,j)=>`<div class="gr"><span class="sn">Подход ${j+1}</span><input type="number" inputmode="decimal" id="w${i}_${j}" aria-label="Вес, подход ${j+1}"><input id="r${i}_${j}" aria-label="Повторы, подход ${j+1}"></div>`).join("");
+    }
+    return `<div class="c"><h2>${i+1}. ${esc(e.name)}</h2><div style="margin-top:6px"><span class="p">${planText(e)}</span></div>${body}</div>`;
+  }).join("");
 }
 function saveWorkout(){
-let date=document.getElementById("workDate").value;
-if(!date){alert("Укажи дату тренировки");return;}
-let exercises=plan.map((e,i)=>({name:e.name,weight:document.getElementById("fw"+i).value,reps:document.getElementById("fr"+i).value}));
-if(!exercises.some(e=>e.weight||e.reps)){alert("Заполни хотя бы один фактический результат");return;}
-history.push({date,exercises});history.sort((a,b)=>a.date.localeCompare(b.date));
-localStorage.setItem("gymHistory",JSON.stringify(history));
-  renderHome();alert("Тренировка сохранена! Отличная работа 💪");
+  const date=$("workDate").value;
+  if(!date){toast("Укажи дату тренировки");return}
+  let filled=false;
+  const exercises=plan.map((e,i)=>{
+    if(walk(e)){const m=$("m"+i).value;if(m)filled=true;return {name:e.name,type:"walk",minutes:m}}
+    const sets=Array.from({length:nSets(e)},(_,j)=>({w:$("w"+i+"_"+j).value,r:$("r"+i+"_"+j).value}));
+    if(sets.some(s=>s.w||s.r))filled=true;
+    return {name:e.name,type:"str",sets};
+  });
+  if(!filled){toast("Заполни хотя бы один результат");return}
+  history.push({date,exercises});history.sort((a,b)=>a.date.localeCompare(b.date));
+  localStorage.setItem("gymHistory",JSON.stringify(history));
+  renderHome();renderWorkout();toast("Тренировка завершена. Отличная работа!");
 }
+
+function weekKey(d){return Math.floor(Date.parse(d+"T00:00:00Z")/864e5/7+3/7)}
 function renderHome(){
-document.getElementById("total").textContent=history.length;
-document.getElementById("lastDate").textContent=history.length?history[history.length-1].date:"—";
+  $("total").textContent=history.length;
+  $("lastDate").textContent=history.length?fmt(history[history.length-1].date):"—";
+  $("cnt").textContent=plan.length+" упражн.";
+  const ws=new Set(history.map(h=>weekKey(h.date)));
+  let w=weekKey(new Date().toLocaleDateString("sv-SE")),s=0;
+  if(!ws.has(w))w--;
+  while(ws.has(w)){s++;w--}
+  $("streak").textContent=s||"—";
 }
+
+const metric=ex=>{
+  if(!ex)return 0;
+  if(walk(ex))return Number(ex.minutes??ex.reps)||0;
+  if(ex.sets)return Math.max(0,...ex.sets.map(s=>Number(s.w)||0));
+  return Number(ex.weight)||0;
+};
+const grid=[20,70,120,170].map(y=>`<line x1="0" x2="322" y1="${y}" y2="${y}" stroke="#2A3C5F" stroke-dasharray="3 5"/>`).join("");
 function renderProgress(){
-let svg=document.getElementById("chart"),box=document.getElementById("comparison");
-if(history.length<2){svg.innerHTML='<text x="170" y="90" text-anchor="middle" fill="#929bad" font-size="12">Нужны две тренировки для сравнения</text>';box.innerHTML='<p class="muted">Сохрани ещё одну тренировку — здесь появится сравнение.</p>';return;}
-let a=history[history.length-2],b=history[history.length-1];
-let names=plan.map(e=>e.name);
-let vals=names.map(n=>{let x=b.exercises.find(e=>e.name===n);return Number(x?.weight)||0});
-let prev=names.map(n=>{let x=a.exercises.find(e=>e.name===n);return Number(x?.weight)||0});
-let max=Math.max(1,...vals,...prev);
-let points=v=>v.map((x,i)=>`${20+i*300/Math.max(1,v.length-1)},${150-x/max*120}`).join(" ");
-svg.innerHTML=`<polyline points="${points(prev)}" fill="none" stroke="#ff5364" stroke-width="3"/><polyline points="${points(vals)}" fill="none" stroke="#3988ff" stroke-width="3"/>`+
-vals.map((v,i)=>`<circle cx="${20+i*300/Math.max(1,v.length-1)}" cy="${150-v/max*120}" r="4" fill="#3988ff"/>`).join("");
-box.innerHTML=`<div class="card"><div class="muted">Предыдущая: ${a.date} · Последняя: ${b.date}</div>`+
-names.map(n=>{let x=a.exercises.find(e=>e.name===n)||{},y=b.exercises.find(e=>e.name===n)||{};return `<div class="row" style="padding:9px 0;border-bottom:1px solid #2b3342"><span>${n}</span><strong>${x.weight||"—"} → ${y.weight||"—"} кг</strong></div>`}).join("")+"</div>";
+  $("total2").textContent=history.length;
+  let vol=0;history.forEach(h=>h.exercises.forEach(e=>(e.sets||[]).forEach(s=>{vol+=(Number(s.w)||0)*(parseFloat(s.r)||0)})));
+  $("vol").textContent=vol?Math.round(vol):"—";
+  const svg=$("chart"),box=$("comparison");
+  if(history.length<2){
+    svg.innerHTML=grid+'<text x="161" y="100" text-anchor="middle" fill="#B6C3DA" font-size="13" font-family="Inter,sans-serif">Нужны две тренировки для сравнения</text>';
+    box.innerHTML='<p class="m" style="margin:14px 4px">Сохрани ещё одну тренировку — здесь появится сравнение.</p>';return;
+  }
+  const a=history[history.length-2],b=history[history.length-1];
+  const find=(h,n)=>h.exercises.find(e=>e.name===n);
+  const str=plan.filter(e=>!walk(e));
+  const cur=str.map(e=>metric(find(b,e.name))),prev=str.map(e=>metric(find(a,e.name)));
+  const max=Math.max(1,...cur,...prev),n=Math.max(1,str.length-1);
+  const px=i=>16+i*290/n,py=v=>170-v/max*140;
+  const line=(v,c)=>`<polyline points="${v.map((x,i)=>px(i)+","+py(x)).join(" ")}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`+v.map((x,i)=>`<circle cx="${px(i)}" cy="${py(x)}" r="4" fill="${c}"/>`).join("");
+  svg.innerHTML=grid+line(prev,"#FB923C")+line(cur,"#60A5FA");
+  box.innerHTML=`<div class="c"><p class="m">Предыдущая: ${fmt(a.date)} · Последняя: ${fmt(b.date)}</p>`+
+  plan.map(e=>{const x=metric(find(a,e.name)),y=metric(find(b,e.name));return `<div class="cmp"><span>${esc(e.name)}</span><b>${x||"—"} → ${y||"—"} ${walk(e)?"мин":"кг"}</b></div>`}).join("")+"</div>";
 }
+
 renderPlan();renderWorkout();renderHome();
-if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+try{const T=window.Telegram&&Telegram.WebApp;if(T){T.ready();T.expand();T.setHeaderColor("#EAF0F8");T.setBackgroundColor("#EAF0F8")}}catch(e){}
 </script>
 </body>
 </html>
