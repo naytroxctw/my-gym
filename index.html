@@ -210,6 +210,7 @@ function renderWorkout(){
     }
     return `<div class="c${done.has(e.name)?" done":""}" id="ex${i}"><div class="r"><h2>${i+1}. ${esc(e.name)}</h2><button class="ck" aria-label="Упражнение выполнено" aria-pressed="${done.has(e.name)}" onclick="toggleDone(${i})"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div><div style="margin-top:6px"><span class="p">${planText(e)}</span></div>${body}</div>`;
   }).join("");
+  applyDraft();
 }
 const today=()=>new Date().toLocaleDateString("sv-SE");
 let done=new Set();
@@ -224,6 +225,47 @@ function toggleDone(i){
   const nm=plan[i].name;done.has(nm)?done.delete(nm):done.add(nm);saveDone();
   const c=$("ex"+i);c.classList.toggle("done",done.has(nm));c.querySelector(".ck").setAttribute("aria-pressed",done.has(nm));updateBar();
 }
+/* ---- автосохранение черновика: каждое введённое значение сразу пишется в память ---- */
+let draftT;
+function saveDraft(){
+  const vals={};
+  plan.forEach((e,i)=>{
+    if(walk(e)){const el=$("m"+i);if(el&&el.value)vals[e.name+"|m"]=el.value;return}
+    for(let j=0;j<nSets(e);j++){
+      const w=$("w"+i+"_"+j),r=$("r"+i+"_"+j);
+      if(w&&w.value)vals[e.name+"|w"+j]=w.value;
+      if(r&&r.value)vals[e.name+"|r"+j]=r.value;
+    }
+  });
+  const d={day:today(),date:$("workDate").value,t:Date.now(),vals};
+  ls.set("gymDraft",d);
+  if(CS){clearTimeout(draftT);draftT=setTimeout(()=>cs("setItem","draft",JSON.stringify(d)),500)}
+}
+function applyDraft(){
+  const d=ls.get("gymDraft",null);
+  if(!d||d.day!==today())return;
+  if(d.date)$("workDate").value=d.date;
+  plan.forEach((e,i)=>{
+    if(walk(e)){const el=$("m"+i);if(el)el.value=d.vals[e.name+"|m"]||"";return}
+    for(let j=0;j<nSets(e);j++){
+      const w=$("w"+i+"_"+j),r=$("r"+i+"_"+j);
+      if(w)w.value=d.vals[e.name+"|w"+j]||"";
+      if(r)r.value=d.vals[e.name+"|r"+j]||"";
+    }
+  });
+}
+function clearDraft(){clearTimeout(draftT);ls.set("gymDraft",null);if(CS)cs("removeItem","draft")}
+async function loadDraft(){
+  if(!CS)return;
+  const r=await cs("getItem","draft");
+  if(!r||r===true)return;
+  try{
+    const d=JSON.parse(r),l=ls.get("gymDraft",null);
+    if(d&&d.day===today()&&d.t>((l&&l.t)||0)){ls.set("gymDraft",d);renderWorkout()}
+  }catch(e){}
+}
+$("workoutList").addEventListener("input",saveDraft);
+$("workDate").addEventListener("change",saveDraft);
 function saveWorkout(){
   const date=$("workDate").value;
   if(!date){toast("Укажи дату тренировки");return}
@@ -237,7 +279,7 @@ function saveWorkout(){
   if(!filled){toast("Заполни хотя бы один результат");return}
   const entry={id:newId(),date,exercises};history.push(entry);history.sort((a,b)=>a.date.localeCompare(b.date));
   persistWorkout(entry);
-  done.clear();saveDone();renderHome();renderWorkout();updateBar();toast("Тренировка завершена. Отличная работа!");
+  clearDraft();done.clear();saveDone();renderHome();renderWorkout();updateBar();toast("Тренировка завершена. Отличная работа!");
 }
 
 function weekKey(d){return Math.floor(Date.parse(d+"T00:00:00Z")/864e5/7+3/7)}
@@ -280,7 +322,7 @@ function renderProgress(){
   plan.map(e=>{const x=metric(find(a,e.name)),y=metric(find(b,e.name));return `<div class="cmp"><span>${esc(e.name)}</span><b>${x||"—"} → ${y||"—"} ${walk(e)?"мин":"кг"}</b></div>`}).join("")+"</div>";
 }
 
-renderPlan();renderWorkout();updateBar();renderHome();loadCloud();
+renderPlan();renderWorkout();updateBar();renderHome();loadCloud();loadDraft();
 try{const T=window.Telegram&&Telegram.WebApp;if(T){T.ready();T.expand();T.setHeaderColor("#EAF0F8");T.setBackgroundColor("#EAF0F8")}}catch(e){}
 </script>
 </body>
