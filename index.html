@@ -19,18 +19,18 @@ h2{font-size:17px;font-weight:600;margin:0}
 .c{background:var(--card);border-radius:22px;padding:16px;margin-top:12px;box-shadow:0 1px 2px rgba(15,27,51,.05)}
 .dk{background:#0F1B33;color:#fff}.dk .m{color:#B6C3DA}
 .r{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .n{background:var(--soft);border-radius:14px;padding:12px}
 .n span{font-size:11px;color:var(--mute)}.n b{display:block;font-size:22px;font-weight:700;margin-top:2px}
 .p{display:inline-block;background:var(--chip);color:var(--chipInk);font-size:12px;font-weight:600;border-radius:999px;padding:5px 10px}
 .bt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;margin-top:12px;border:0;border-radius:18px;background:var(--blue);color:#fff;font:600 16px Inter,sans-serif}
 .bt.ghost{background:#0F1B33}
 label{display:block;font-size:11px;color:var(--mute)}
-input{display:block;width:100%;height:44px;margin-top:4px;border:0;border-radius:12px;background:var(--soft);padding:0 12px;font:600 15px Inter,sans-serif;color:var(--ink)}
+input{display:block;width:100%;height:44px;margin-top:4px;border:0;border-radius:12px;background:var(--soft);padding:0 12px;min-width:0;font:600 16px Inter,sans-serif;color:var(--ink)}
 input:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.date{width:auto;margin:0;height:38px;background:var(--chip);color:var(--chipInk);font-size:13px}
-.gw{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;margin-top:8px}
-.gr{display:grid;grid-template-columns:64px 1fr 1fr;gap:8px;align-items:center;margin-top:8px}
+.date{width:auto;margin:0;height:38px;background:var(--chip);color:var(--chipInk);font-size:16px;flex:none;width:150px}
+.gw{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.gr{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
 .gr input,.gw input{margin:0}
 .sn{font-size:12px;font-weight:500;color:var(--mute)}
 .hd{align-items:end;margin-top:14px}
@@ -106,7 +106,7 @@ nav button.active{color:var(--blue);font-weight:600}
 <button class="bt ghost" onclick="addExercise()">Добавить упражнение</button>
 <button class="bt" onclick="savePlan()">Сохранить план</button>
 </section>
-<p class="m" style="text-align:center;margin:24px 0 0;opacity:.6">версия 7 · календарь</p>
+<p class="m" style="text-align:center;margin:24px 0 0;opacity:.6">версия 8 · вес из плана</p>
 </main>
 <div id="toast" role="status"></div>
 
@@ -197,7 +197,7 @@ function renderPlan(){
   $("planList").innerHTML=plan.map((e,i)=>`
 <div class="c" style="padding:14px"><div class="r"><h2>${i+1}. ${esc(e.name)}</h2><button class="x" aria-label="Удалить" onclick="removeExercise(${i})">${X}</button></div>
 ${walk(e)?`<div class="pf" style="grid-template-columns:1fr"><label>Минуты<input type="number" inputmode="numeric" id="pm${i}" value="${esc(e.minutes||"")}"></label></div>`
-:`<div class="pf" style="grid-template-columns:repeat(3,1fr)">
+:`<div class="pf" style="grid-template-columns:repeat(3,minmax(0,1fr))">
 <label>Подходы<input type="number" inputmode="numeric" id="ps${i}" value="${esc(e.sets||"")}"></label>
 <label>Вес, кг<input type="number" inputmode="decimal" id="pw${i}" value="${esc(e.weight||"")}" placeholder="—"></label>
 <label>Повторы<input id="pr${i}" value="${esc(e.reps||"")}"></label></div>`}</div>`).join("");
@@ -223,7 +223,7 @@ function renderWorkout(){
 <div class="gw"><span></span><input type="number" inputmode="numeric" id="m${i}" aria-label="Минуты"></div>`;
     }else{
       body=`<div class="gr hd"><div class="k" style="letter-spacing:.1em">ФАКТ</div><label>Вес, кг</label><label>Повтор</label></div>`+
-      Array.from({length:nSets(e)},(_,j)=>`<div class="gr"><span class="sn">Подход ${j+1}</span><input type="number" inputmode="decimal" id="w${i}_${j}" aria-label="Вес, подход ${j+1}"><input id="r${i}_${j}" aria-label="Повторы, подход ${j+1}"></div>`).join("");
+      Array.from({length:nSets(e)},(_,j)=>`<div class="gr"><span class="sn">Подход ${j+1}</span><input type="number" inputmode="decimal" id="w${i}_${j}" value="${esc(e.weight||"")}" aria-label="Вес, подход ${j+1}"><input id="r${i}_${j}" aria-label="Повторы, подход ${j+1}"></div>`).join("");
     }
     return `<div class="c${done.has(e.name)?" done":""}" id="ex${i}"><div class="r"><h2>${i+1}. ${esc(e.name)}</h2><button class="ck" aria-label="Упражнение выполнено" aria-pressed="${done.has(e.name)}" onclick="toggleDone(${i})"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div><div style="margin-top:6px"><span class="p">${planText(e)}</span></div>${body}</div>`;
   }).join("");
@@ -250,8 +250,8 @@ function saveDraft(){
     if(walk(e)){const el=$("m"+i);if(el&&el.value)vals[e.name+"|m"]=el.value;return}
     for(let j=0;j<nSets(e);j++){
       const w=$("w"+i+"_"+j),r=$("r"+i+"_"+j);
-      if(w&&w.value)vals[e.name+"|w"+j]=w.value;
-      if(r&&r.value)vals[e.name+"|r"+j]=r.value;
+      if(w)vals[e.name+"|w"+j]=w.value;
+      if(r)vals[e.name+"|r"+j]=r.value;
     }
   });
   const d={day:today(),date:$("workDate").value,t:Date.now(),vals};
@@ -266,8 +266,8 @@ function applyDraft(){
     if(walk(e)){const el=$("m"+i);if(el)el.value=d.vals[e.name+"|m"]||"";return}
     for(let j=0;j<nSets(e);j++){
       const w=$("w"+i+"_"+j),r=$("r"+i+"_"+j);
-      if(w)w.value=d.vals[e.name+"|w"+j]||"";
-      if(r)r.value=d.vals[e.name+"|r"+j]||"";
+      if(w&&(e.name+"|w"+j) in d.vals)w.value=d.vals[e.name+"|w"+j];
+      if(r&&(e.name+"|r"+j) in d.vals)r.value=d.vals[e.name+"|r"+j];
     }
   });
 }
@@ -289,8 +289,8 @@ function saveWorkout(){
   let filled=false;
   const exercises=plan.map((e,i)=>{
     if(walk(e)){const m=$("m"+i).value;if(m)filled=true;return {name:e.name,type:"walk",minutes:m}}
-    const sets=Array.from({length:nSets(e)},(_,j)=>({w:$("w"+i+"_"+j).value,r:$("r"+i+"_"+j).value}));
-    if(sets.some(s=>s.w||s.r))filled=true;
+    const sets=Array.from({length:nSets(e)},(_,j)=>{const w=$("w"+i+"_"+j).value,r=$("r"+i+"_"+j).value;return {w:r||w!==String(e.weight||"")?w:"",r}});
+    if(sets.some(s=>s.r||s.w))filled=true;
     return {name:e.name,type:"str",sets};
   });
   if(!filled){toast("Заполни хотя бы один результат");return}
