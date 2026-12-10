@@ -105,8 +105,12 @@ nav button.active{color:var(--blue);font-weight:600}
 <div id="planList"></div>
 <button class="bt ghost" onclick="addExercise()">Добавить упражнение</button>
 <button class="bt" onclick="savePlan()">Сохранить план</button>
+<div class="c"><h2>План из Excel</h2>
+<p class="m" style="margin-top:6px">Загрузи таблицу .xlsx или .csv, и план соберётся из неё. В первой строке заголовки: Название, Подходы, Вес, Повторы. Для ходьбы можно колонку Минуты. Повторы вида 12–15 пиши как текст.</p>
+<input id="xlsFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none" onchange="importExcel(this)">
+<button class="bt ghost" onclick="$('xlsFile').click()">Выбрать файл</button></div>
 </section>
-<p class="m" style="text-align:center;margin:24px 0 0;opacity:.6">версия 8 · вес из плана</p>
+<p class="m" style="text-align:center;margin:24px 0 0;opacity:.6">версия 9 · план из Excel</p>
 </main>
 <div id="toast" role="status"></div>
 
@@ -205,6 +209,46 @@ ${walk(e)?`<div class="pf" style="grid-template-columns:1fr"><label>Минуты
 function savePlan(){
   plan=plan.map((e,i)=>walk(e)?{...e,type:"walk",minutes:$("pm"+i).value}:{...e,type:"str",weight:$("pw"+i).value,sets:$("ps"+i).value,reps:$("pr"+i).value});
   persistPlan();renderPlan();renderHome();toast("План сохранён");
+}
+/* ---- импорт плана из Excel / CSV ---- */
+const COLS=[["name",/назв|упражн|exercise|name/],["sets",/подход|sets/],["minutes",/мин|minutes|врем|time/],["reps",/повтор|reps/],["weight",/вес|weight|кг|kg/]];
+function parsePlanRows(rows){
+  const cell=v=>String(v==null?"":v).trim();
+  let hi=-1,map={};
+  for(let i=0;i<Math.min(rows.length,10)&&hi<0;i++){
+    const m={};
+    (rows[i]||[]).forEach((v,c)=>{const t=cell(v).toLowerCase();if(!t)return;const f=COLS.find(([k,re])=>!(k in m)&&re.test(t));if(f)m[f[0]]=c});
+    if("name" in m&&Object.keys(m).length>1){hi=i;map=m}
+  }
+  if(hi<0){hi=-1;map={name:0,sets:1,weight:2,reps:3}}
+  const out=[];
+  rows.slice(hi+1).forEach(r=>{
+    const g=k=>k in map?cell(r[map[k]]):"";
+    const name=g("name");
+    if(!name||/^[\d.,\s]+$/.test(name))return;
+    const num=v=>v.replace(",",".");
+    if(isWalkName(name))out.push({name,type:"walk",minutes:num(g("minutes")||g("reps")||"15")});
+    else out.push({name,type:"str",weight:num(g("weight")),sets:String(parseInt(g("sets"))||3),reps:g("reps")});
+  });
+  return out.slice(0,40);
+}
+function loadXlsx(){
+  if(window.XLSX)return Promise.resolve();
+  return new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+}
+async function importExcel(inp){
+  const f=inp.files&&inp.files[0];inp.value="";
+  if(!f)return;
+  try{
+    await loadXlsx();
+    const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""});
+    const list=parsePlanRows(rows);
+    if(!list.length){toast("Не нашёл упражнений в файле");return}
+    if(!confirm(`Найдено упражнений: ${list.length}. Заменить текущий план?`))return;
+    plan=list;persistPlan();renderPlan();renderWorkout();updateBar();renderHome();
+    toast(`План загружен: ${list.length} упражн.`);
+  }catch(e){toast("Не удалось прочитать файл")}
 }
 function addExercise(){
   const name=(prompt("Название упражнения:")||"").trim();
